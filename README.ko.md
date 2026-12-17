@@ -93,7 +93,7 @@ hanapi ask "부산 내일 날씨랑 삼성전자 어제 종가 알려줘"
 | `KIPRIS_API_KEY` | [KIPRIS Plus](https://plus.kipris.or.kr/portal/main/contents.do?menuNo=210165) | 제품별 승인 |
 | `KOBIS_API_KEY` | [영화진흥위원회 KOBIS](https://www.kobis.or.kr/kobisopenapi/homepg/apiservice/searchServiceInfo.do) | 가입 후 발급 |
 | `KOSIS_API_KEY` | [국가데이터처 KOSIS](https://kosis.kr/openapi/serviceUse/serviceUseUnityReg_01Detail.do) | 자동 승인 |
-| `KRX_OPEN_API_AUTH_KEY` | [한국거래소](https://openapi.krx.co.kr/) | 기존 API별 승인 |
+| `KRX_OPEN_API_AUTH_KEY` | [한국거래소](https://openapi.krx.co.kr/) | 기존 키만 사용: 2026-12-25 신규 발급 중단, 2027-01-29 서비스 종료 |
 | `LAW_GO_KR_OC` | [법제처](https://open.law.go.kr/LSO/openApi/cuAskList.do) | IP 등록 |
 | `MAFRA_API_KEY` | [농림축산식품 공공데이터포털](https://data.mafra.go.kr/opendata/data/indexOpenDataDetail.do?data_id=20150827000000000464) | IP 등록 |
 | `OPEN_DART_API_KEY` | [금융감독원 OpenDART](https://opendart.fss.or.kr/uss/umt/EgovMberInsertView.do) | 가입 후 발급 |
