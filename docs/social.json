@@ -1,0 +1,18 @@
+{
+  "name": "hanapi",
+  "tag": "Korean public data",
+  "sentence": "A CLI and MCP server for finding Korean public APIs by question and querying them as JSON.",
+  "terminal": [
+    "$ hanapi commands --fields id --limit 2",
+    "{\"commands\": [",
+    "  {\"id\": \"law.law\"},",
+    "  {\"id\": \"law.history\"}",
+    "]}"
+  ],
+  "flow": [
+    "Ask a question in Korean",
+    "Match commands offline",
+    "Check dates and required keys",
+    "Run against the provider API"
+  ]
+}

@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hanapi"
+version = "0.1.0"
+description = "A CLI and MCP server for finding Korean public APIs by question and querying them as JSON."
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+readme = "README.md"
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/elfenomenokim/hanapi"
+Issues = "https://github.com/elfenomenokim/hanapi/issues"
+
+[project.optional-dependencies]
+mcp = ["fastmcp>=2.12,<4"]
+
+[project.scripts]
+hanapi = "hanapi.cli:main"
+
+[tool.hatch.build]
+ignore-vcs = true
+exclude = ["**/__pycache__", "**/*.pyc", "**/.DS_Store"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["hanapi"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/hanapi", "/tests", "/docs", "/LICENSE", "/CONTRIBUTING.md", "/SECURITY.md", "/CODE_OF_CONDUCT.md", "/CHANGELOG.md", "/pyproject.toml", "/README*.md", "/AGENTS.md", "/SKILL.md"]
