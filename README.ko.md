@@ -6,9 +6,9 @@
 
 한국어 질문으로 공공데이터 API를 찾고 결과를 JSON으로 받는 CLI와 MCP 서버입니다.
 
-[English](README.md) · Python 3.10+
+[English](https://github.com/elfenomenokim/hanapi/blob/main/README.md) · Python 3.10+
 
-[![PyPI](https://img.shields.io/pypi/v/hanapi)](https://pypi.org/project/hanapi/) [![라이선스](https://img.shields.io/github/license/elfenomenokim/hanapi)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/hanapi)](https://pypi.org/project/hanapi/) [![라이선스](https://img.shields.io/github/license/elfenomenokim/hanapi)](https://github.com/elfenomenokim/hanapi/blob/main/LICENSE)
 
 [설치](#설치) · [30초 실습](#30초-실습) · [왜 쓰나요](#왜-쓰나요) · [인증키](#인증키) · [에이전트 연결](#에이전트-연결) · [명령어](#명령어)
 
@@ -119,7 +119,7 @@ codex mcp add hanapi -- hanapi mcp
 
 표준 입출력으로 `search_commands(question)`, `run_command(command_id, args)`, `doctor(key=None)`를 호출합니다. 예를 들어 `gg.search`의 인수는 `["주차","--rows","1"]`처럼 나눠 보냅니다. MCP에서 키를 저장하거나 압축 파일을 저장할 수는 없습니다.
 
-MCP 없이 CLI와 [스킬](SKILL.md)만 써도 됩니다. [소스 폴더](CONTRIBUTING.md#set-up)에서 아래 명령을 실행하면 Claude Code와 Codex 양쪽에 설치됩니다.
+MCP 없이 CLI와 [스킬](https://github.com/elfenomenokim/hanapi/blob/main/SKILL.md)만 써도 됩니다. [소스 폴더](https://github.com/elfenomenokim/hanapi/blob/main/CONTRIBUTING.md#set-up)에서 아래 명령을 실행하면 Claude Code와 Codex 양쪽에 설치됩니다.
 
 ```sh
 mkdir -p ~/.claude/skills/hanapi ~/.agents/skills/hanapi
@@ -143,8 +143,8 @@ cp SKILL.md ~/.agents/skills/hanapi/SKILL.md
 - 개인 기록, 미국 FINRA 계정, 알림 발송과 화면용 카드 생성은 지원하지 않습니다.
 - MIT 라이선스는 코드에 적용합니다. 자료를 다시 쓸 때는 제공 기관의 공공누리 유형, 출처 표시, 상업적 이용 조건을 확인하세요.
 
-[기여 안내](CONTRIBUTING.md) · 설치 후 `python -m unittest discover -s tests -v`로 테스트하세요.
+[기여 안내](https://github.com/elfenomenokim/hanapi/blob/main/CONTRIBUTING.md) · 설치 후 `python -m unittest discover -s tests -v`로 테스트하세요.
 
-[MIT 라이선스](LICENSE) · [에이전트 설치 안내](AGENTS.md)
+[MIT 라이선스](https://github.com/elfenomenokim/hanapi/blob/main/LICENSE) · [에이전트 설치 안내](https://github.com/elfenomenokim/hanapi/blob/main/AGENTS.md)
 
 제공 기관이 운영하거나 보증하는 도구가 아닙니다.

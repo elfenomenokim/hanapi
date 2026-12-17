@@ -6,9 +6,9 @@
 
 A CLI and MCP server for finding Korean public APIs by question and querying them as JSON.
 
-[한국어](README.ko.md) · Python 3.10+
+[한국어](https://github.com/elfenomenokim/hanapi/blob/main/README.ko.md) · Python 3.10+
 
-[![PyPI](https://img.shields.io/pypi/v/hanapi)](https://pypi.org/project/hanapi/) [![license](https://img.shields.io/github/license/elfenomenokim/hanapi)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/hanapi)](https://pypi.org/project/hanapi/) [![license](https://img.shields.io/github/license/elfenomenokim/hanapi)](https://github.com/elfenomenokim/hanapi/blob/main/LICENSE)
 
 [Install](#install) · [Quick start](#quick-start) · [Why](#why) · [API keys](#api-keys) · [Agents](#agents) · [Reference](#reference)
 
@@ -114,7 +114,7 @@ codex mcp add hanapi -- hanapi mcp
 
 The stdio tools are `search_commands(question)`, `run_command(command_id, args)` and `doctor(key=None)`. Pass argument tokens as an array, e.g. `["주차","--rows","1"]` with `gg.search`. No setup or archive writes over MCP.
 
-For a CLI-only setup, install the [skill](SKILL.md) in either client. From the [source checkout](CONTRIBUTING.md#set-up), run:
+For a CLI-only setup, install the [skill](https://github.com/elfenomenokim/hanapi/blob/main/SKILL.md) in either client. From the [source checkout](https://github.com/elfenomenokim/hanapi/blob/main/CONTRIBUTING.md#set-up), run:
 
 ```sh
 mkdir -p ~/.claude/skills/hanapi ~/.agents/skills/hanapi
@@ -138,8 +138,8 @@ cp SKILL.md ~/.agents/skills/hanapi/SKILL.md
 - Personal records, US FINRA accounts, notifications and dashboard cards are outside the CLI.
 - MIT covers the code. Check each provider's data licence, including any KOGL attribution or noncommercial conditions, before reuse.
 
-[Contributing](CONTRIBUTING.md) · After installation run `python -m unittest discover -s tests -v`.
+[Contributing](https://github.com/elfenomenokim/hanapi/blob/main/CONTRIBUTING.md) · After installation run `python -m unittest discover -s tests -v`.
 
-[MIT license](LICENSE) · [Agent setup](AGENTS.md)
+[MIT license](https://github.com/elfenomenokim/hanapi/blob/main/LICENSE) · [Agent setup](https://github.com/elfenomenokim/hanapi/blob/main/AGENTS.md)
 
 Unofficial; not affiliated with the listed providers.

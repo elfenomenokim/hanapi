@@ -4,6 +4,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-17
+
+### Fixed
+
+- README links to the Korean guide, license and other files now open from the PyPI page.
+
 ## [0.1.0] - 2026-12-17
 
 ### Added
@@ -13,4 +19,5 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - English and Korean quick starts and an agent skill.
 
 [Unreleased]: https://github.com/elfenomenokim/hanapi/commits/main/
-[0.1.0]: https://github.com/elfenomenokim/hanapi
+[0.1.1]: https://pypi.org/project/hanapi/0.1.1/
+[0.1.0]: https://pypi.org/project/hanapi/0.1.0/
