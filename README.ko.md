@@ -8,7 +8,7 @@
 
 [English](README.md) · Python 3.10+
 
-[![라이선스](https://img.shields.io/github/license/elfenomenokim/hanapi)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/hanapi)](https://pypi.org/project/hanapi/) [![라이선스](https://img.shields.io/github/license/elfenomenokim/hanapi)](LICENSE)
 
 [설치](#설치) · [30초 실습](#30초-실습) · [왜 쓰나요](#왜-쓰나요) · [인증키](#인증키) · [에이전트 연결](#에이전트-연결) · [명령어](#명령어)
 
@@ -23,15 +23,17 @@
 
 ## 설치
 
-Git과 Python 3.10 이상이 필요합니다. 아래 두 방법 중 하나로 GitHub에서 설치하세요.
+Python 3.10 이상이 필요합니다.
 
 ```sh
-uv tool install git+https://github.com/elfenomenokim/hanapi.git
+pipx install hanapi
+# 또는
+uv tool install hanapi
 # 또는 파이썬 가상환경에서
-python -m pip install git+https://github.com/elfenomenokim/hanapi.git
+python -m pip install hanapi
 ```
 
-설치하지 않고 한 번만 실행하려면 `uvx --from git+https://github.com/elfenomenokim/hanapi.git hanapi --help`를 쓰세요. CLI는 파이썬 표준 라이브러리만 씁니다. MCP는 추가 패키지가 필요합니다.
+설치하지 않고 한 번만 실행하려면 `uvx hanapi --help`를 쓰세요. CLI는 파이썬 표준 라이브러리만 씁니다. MCP는 추가 패키지가 필요합니다.
 
 ## 30초 실습
 
@@ -109,8 +111,8 @@ hanapi ask "부산 내일 날씨랑 삼성전자 어제 종가 알려줘"
 MCP를 쓰려면 추가 패키지를 설치하고, 쓰는 클라이언트에 해당하는 등록 명령만 실행하세요. 설치 후 PATH가 바뀌었다면 클라이언트를 다시 여세요.
 
 ```sh
-uv tool install --force 'hanapi[mcp] @ git+https://github.com/elfenomenokim/hanapi.git'
-# 또는: python -m pip install 'hanapi[mcp] @ git+https://github.com/elfenomenokim/hanapi.git'
+uv tool install --force 'hanapi[mcp]'
+# 또는: python -m pip install 'hanapi[mcp]'
 claude mcp add --transport stdio hanapi -- hanapi mcp
 codex mcp add hanapi -- hanapi mcp
 ```

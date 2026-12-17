@@ -8,7 +8,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Initial GitHub source distribution with Korean question matching, JSON commands,
+- First release on PyPI (`pipx install hanapi`) and GitHub, with Korean question matching, JSON commands,
   credential setup, provider diagnostics and an optional stdio MCP server.
 - English and Korean quick starts and an agent skill.
 

@@ -8,7 +8,7 @@ A CLI and MCP server for finding Korean public APIs by question and querying the
 
 [한국어](README.ko.md) · Python 3.10+
 
-[![license](https://img.shields.io/github/license/elfenomenokim/hanapi)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/hanapi)](https://pypi.org/project/hanapi/) [![license](https://img.shields.io/github/license/elfenomenokim/hanapi)](LICENSE)
 
 [Install](#install) · [Quick start](#quick-start) · [Why](#why) · [API keys](#api-keys) · [Agents](#agents) · [Reference](#reference)
 
@@ -23,15 +23,17 @@ A CLI and MCP server for finding Korean public APIs by question and querying the
 
 ## Install
 
-You need Git and Python 3.10+. Install from GitHub with uv or use pip in a virtual environment.
+You need Python 3.10+.
 
 ```sh
-uv tool install git+https://github.com/elfenomenokim/hanapi.git
+pipx install hanapi
+# or
+uv tool install hanapi
 # or, in a virtual environment
-python -m pip install git+https://github.com/elfenomenokim/hanapi.git
+python -m pip install hanapi
 ```
 
-For one command, try `uvx --from git+https://github.com/elfenomenokim/hanapi.git hanapi --help`. The CLI uses the Python standard library. Only MCP needs the extra.
+For one command without installing, try `uvx hanapi --help`. The CLI uses the Python standard library. Only MCP needs the extra.
 
 ## Quick start
 
@@ -104,8 +106,8 @@ Export the variable in your own terminal, or run `hanapi setup --key DATA_GO_KR_
 Install the MCP extra and register the server in your client of choice. Restart the client if its PATH changed.
 
 ```sh
-uv tool install --force 'hanapi[mcp] @ git+https://github.com/elfenomenokim/hanapi.git'
-# or: python -m pip install 'hanapi[mcp] @ git+https://github.com/elfenomenokim/hanapi.git'
+uv tool install --force 'hanapi[mcp]'
+# or: python -m pip install 'hanapi[mcp]'
 claude mcp add --transport stdio hanapi -- hanapi mcp
 codex mcp add hanapi -- hanapi mcp
 ```

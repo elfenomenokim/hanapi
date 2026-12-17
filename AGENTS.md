@@ -2,21 +2,17 @@
 
 ## Set up for a user
 
-1. In a POSIX terminal run `uname -s`, `git --version`, `python3 --version`
-   and `uv --version`. Expect Darwin or Linux, Git, Python 3.10+ and/or uv.
-   If Git is missing, install it with the user's package manager where permitted
-   (e.g. `brew install git`). Without Git, use the archive URL below.
+1. In a POSIX terminal run `uname -s`, `python3 --version` and
+   `uv --version`. Expect Darwin or Linux, and Python 3.10+ and/or uv.
    If neither runtime is present, install uv for this user with
    `curl -LsSf https://astral.sh/uv/install.sh | sh`, then
    `export PATH="$HOME/.local/bin:$PATH"`. Run `uv python install 3.12`
    if Python is absent or too old.
-2. Run `uv tool install git+https://github.com/elfenomenokim/hanapi.git`,
-   then `export PATH="$(uv tool dir --bin):$PATH"`.
-   For MCP use `uv tool install --force 'hanapi[mcp] @ git+https://github.com/elfenomenokim/hanapi.git'`.
+2. Run `uv tool install hanapi`, then
+   `export PATH="$(uv tool dir --bin):$PATH"`.
+   For MCP use `uv tool install --force 'hanapi[mcp]'`.
    Without uv, run `python3 -m venv .venv`, `. .venv/bin/activate`, then
-   `python -m pip install git+https://github.com/elfenomenokim/hanapi.git`.
-   For either installer without Git, replace the whole `git+https://…git` URL
-   with `https://github.com/elfenomenokim/hanapi/archive/refs/heads/main.zip`.
+   `python -m pip install hanapi`.
    Use `command -v hanapi` to find the executable for clients with another PATH.
 3. Run `hanapi run gg.search 주차 --rows 1 --fields items.name`.
    Success is JSON with `"ok": true` and one Korean dataset title under `items`.
