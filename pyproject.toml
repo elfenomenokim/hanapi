@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hanapi"
-version = "0.1.1"
+version = "0.1.2"
 description = "A CLI and MCP server for finding Korean public APIs by question and querying them as JSON."
 license = "MIT"
 license-files = ["LICENSE"]

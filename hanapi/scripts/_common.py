@@ -1,5 +1,6 @@
 """Shared credentials, read-only HTTP, cache and CLI envelopes."""
 import argparse
+import functools
 import http.client
 import json
 import os
@@ -303,6 +304,24 @@ def bound_output(value, path='', changes=None, limit=20):
     return value
 
 
+def quiet_pipe(main):
+    """Let a command end without a traceback when its reader stops early, as in `| head`."""
+    @functools.wraps(main)
+    def wrapped(*args, **kwargs):
+        try:
+            try:
+                return main(*args, **kwargs)
+            finally:
+                if not sys.stdout.closed:  # the MCP server closes it
+                    sys.stdout.flush()  # also after argparse printed --help and raised SystemExit
+        except BrokenPipeError:
+            # Python flushes stdout once more at exit; the rest goes to devnull.
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+            return 141  # 128 + SIGPIPE, what a shell reports for cat or grep
+    return wrapped
+
+
+@quiet_pipe
 def run(module, main, markdown=None):
     _context.clear()
     context(module=module, command=next((v for v in sys.argv[1:] if not v.startswith('-')), ''),

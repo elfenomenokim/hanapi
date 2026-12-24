@@ -185,17 +185,53 @@ def normalize(node, target):
                 if target in ('law', 'eflaw') else {})}
 
 
-def search(args):
+DEFAULT_SEARCH_TARGETS = ('law', 'prec', 'expc', 'nlrc', 'moelCgmExpc')
+
+
+def _search_target(args, target, query):
+    scoped = argparse.Namespace(**vars(args))
+    scoped.target = target
+    scoped.query = query
     automatic = {'display': args.display}
-    if args.query is not None: automatic['query'] = args.query
-    params = target_operation(args, 'search', automatic)
-    root = request('lawSearch.do', args.target, **params)
-    result = {'target': args.target, 'query': args.query,
-              'total_count': int(text(root, 'totalCnt') or 0),
-              'results': [normalize(node, args.target) for node in rows(root, args.target)]}
-    if args.detail and result['results']:
-        chosen = args.id or result['results'][0]['id']
-        detail_args = argparse.Namespace(target=args.target, id=chosen, param=[], operation=None)
+    if query is not None:
+        automatic['query'] = query
+    params = target_operation(scoped, 'search', automatic)
+    root = request('lawSearch.do', target, **params)
+    return {'target': target, 'query': query,
+            'total_count': int(text(root, 'totalCnt') or 0),
+            'results': [normalize(node, target) for node in rows(root, target)]}
+
+
+def search(args):
+    query = getattr(args, 'query', None)
+    if args.target:
+        result = _search_target(args, args.target, query)
+        if args.detail and result['results']:
+            chosen = args.id or result['results'][0]['id']
+            detail_args = argparse.Namespace(target=args.target, id=chosen, param=[], operation=None)
+            result['detail'] = case(detail_args)
+        return result
+    targets = list(DEFAULT_SEARCH_TARGETS)
+    per, combined, errors = [], [], []
+    for target in targets:
+        try:
+            one = _search_target(args, target, query)
+        except APIError as exc:
+            errors.append({'target': target, 'code': exc.code, 'message': exc.message})
+            continue
+        per.append({'target': target, 'total_count': one['total_count'], 'returned': len(one['results'])})
+        combined.extend({**row, 'target': target} for row in one['results'])
+    if not per and errors:
+        first = errors[0]
+        raise APIError(first['code'], first['message'], target_errors=errors)
+    result = {'target': ','.join(targets), 'targets': targets, 'query': query,
+              'total_count': sum(item['total_count'] for item in per),
+              'results': combined, 'by_target': per}
+    if errors:
+        result.update(status='partial', target_errors=errors)
+    if args.detail and combined:
+        chosen = next((row for row in combined if args.id and row['id'] == args.id), combined[0])
+        detail_args = argparse.Namespace(target=chosen['target'], id=args.id or chosen['id'], param=[], operation=None)
         result['detail'] = case(detail_args)
     return result
 
@@ -204,8 +240,11 @@ def law_id(args):
     if args.id:
         return args.id
     root = request('lawSearch.do', 'eflaw', query=args.name, nw=3, display=100)
-    matches = {text(node, '법령ID') for node in rows(root, 'eflaw')
-               if args.name in (text(node, '법령명한글'), text(node, '법령약칭명'))}
+    found = [(text(node, '법령ID'), {text(node, '법령명한글'), text(node, '법령약칭명')}) for node in rows(root, 'eflaw')]
+    matches = {identifier for identifier, names in found if args.name in names}
+    if not matches:   # 조세특례제한법시행령 is 조세특례제한법 시행령
+        joined = lambda name: re.sub(r'\s+', '', name)
+        matches = {identifier for identifier, names in found if joined(args.name) in map(joined, names)}
     if len(matches) != 1:
         raise LookupError('ambiguous_law' if matches else 'not_found',
                           'Use an exact official law name or --id',
@@ -314,16 +353,22 @@ def valid_date(value):
 
 def article(value):
     value = re.sub(r'\s+', '', value)
-    match = re.fullmatch(r'(?:제)?([1-9]\d{0,3})(?:조)?(?:의([1-9]\d?))?', value)
+    # Whole article, optionally followed by its 항/호/목 (read the whole article):
+    # 제18조의2 제3항, 18조의2, 제18조의2제3항, 17-3, 18의2, 18.
+    match = re.fullmatch(
+        r'(?:제)?([1-9]\d{0,3})(?:조)?(?:의([1-9]\d?)|-([1-9]\d?))?'
+        r'(?:제?[1-9]\d{0,3}항)?(?:제?[1-9]\d{0,3}호)?(?:[가-힣]목)?', value)
     if match:
-        return match[1] + ('의' + match[2] if match[2] else '')
-    prefix = re.match(r'(?:제)?([1-9]\d{0,3})(?:조)?(?:의([1-9]\d?))?', value)
+        branch = match[2] or match[3]
+        return match[1] + ('의' + branch if branch else '')
+    prefix = re.match(r'(?:제)?([1-9]\d{0,3})(?:조)?(?:의([1-9]\d?)|-([1-9]\d?))?', value)
     if prefix and re.search(r'[항호목]', value[prefix.end():]):
-        normalized = prefix[1] + ('의' + prefix[2] if prefix[2] else '')
+        branch = prefix[2] or prefix[3]
+        normalized = prefix[1] + ('의' + branch if branch else '')
         raise APIError('unsupported_subarticle', '항·호·목 단독 선택은 지원하지 않습니다. 조 전체의 본문과 content에서 해당 항·호·목을 확인하세요.',
                        action=f'같은 law 명령에서 --article {normalized} 사용',
                        supported_scope='whole_article', normalized_article=normalized)
-    raise APIError('invalid_params', '조문은 제18조의2, 18조의2, 18의2 또는 18 형식으로 지정하세요.',
+    raise APIError('invalid_params', '조문은 제18조의2, 18조의2, 18의2, 제18조의2 제3항 또는 18 형식으로 지정하세요.',
                    action='law.py law --help', supported_scope='whole_article')
 
 
@@ -337,7 +382,12 @@ def markdown(result):
             label = f'제{number}조' + ('의' + branch if branch else '')
             lines += [f"[{result['title']} {label}]({result['link']}) · 시행 {result['effective_date']} · 기준 {result['as_of']}", row['text']]
     elif 'results' in result:
-        lines += [f"- [{row['title']}]({row['link']}) · {row['date']} · ID {row['id']}" for row in result['results']]
+        if result.get('targets'):
+            lines += [f"Targets: {', '.join(result['targets'])}"]
+            lines += [f"Not searched: {row['target']} ({row['message']})" for row in result.get('target_errors', [])]
+            lines += [f"- [{row.get('target', '')}] [{row['title']}]({row['link']}) · {row['date']} · ID {row['id']}" for row in result['results']]
+        else:
+            lines += [f"- [{row['title']}]({row['link']}) · {row['date']} · ID {row['id']}" for row in result['results']]
     else:
         lines += [f"[{result['title']}]({result['link']}) · {result['case_number']} · {result['date']}"]
     return '\n\n'.join(lines)
@@ -358,10 +408,11 @@ def build_parser():
             child.add_argument('--date', type=valid_date, default=datetime.now().strftime('%Y%m%d'))
             child.add_argument('--article', type=article)
         if command in ('search', 'case'):
-            child.add_argument('--target', required=True)
+            child.add_argument('--target', required=(command == 'case'))
             child.add_argument('--param', action='append', default=[])
             child.add_argument('--operation', help='exact registry guide ID for an alternate format or service')
         if command == 'search':
+            child.add_argument('word', nargs='*', help='검색어 (same as --query; --target omitted searches the usual targets)')
             child.add_argument('--query')
             child.add_argument('--detail', action='store_true', help='fetch chosen --id or top result body')
             child.add_argument('--id', help='result ID for --detail')
@@ -374,14 +425,19 @@ def build_parser():
 def main():
     args = build_parser().parse_args()
     context(command=args.command, source=BASE)
-    if args.command in ('search', 'case'):
+    if args.command == 'search':
+        if not args.query and getattr(args, 'word', None):
+            args.query = ' '.join(args.word).strip()
+        if not args.target and args.operation:
+            raise APIError('missing_params', '--operation을 쓰려면 --target을 지정하세요.', missing_params=['target'])
+    if args.command in ('search', 'case') and args.target:
         registry = target_registry()
         args.target = next((t['id'] for t in registry.values() if args.target == t.get('name_ko')), args.target)
         if args.target not in registry and args.target not in (*TARGETS, 'eflaw'):
             raise APIError('not_found', '등록되지 않은 법령 대상: ' + args.target,
                            targets=[{'id': k, 'name_ko': v.get('name_ko')} for k, v in registry.items()])
     credential('LAW_GO_KR_OC', 'test', 'test-sample')
-    if args.command in ('search','case') and (args.operation or args.target not in FIELDS):
+    if args.command in ('search','case') and args.target and (args.operation or args.target not in FIELDS):
         return registry_lookup(args)
     return {'status': 'success', **globals()[args.command](args)}
 

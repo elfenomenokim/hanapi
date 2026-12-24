@@ -1079,8 +1079,8 @@ def main():
         result=data_call(a.group,a.operation,params,rows,page)
     elif a.command == 'biz-status': result=data_call('NTS_BUSINESS_STATUS','status',{'b_no':a.bno},10,1)
     elif a.command == 'holidays':
-        if not re.fullmatch(r'\d{4}',a.year) or (a.month and not re.fullmatch(r'0[1-9]|1[0-2]',a.month)): raise ValueError('year must be YYYY and month must be 01–12')
-        params={'solYear':a.year}; params.update({'solMonth':a.month} if a.month else {})
+        if not re.fullmatch(r'\d{4}',a.year) or (a.month and not re.fullmatch(r'0?[1-9]|1[0-2]',a.month)): raise APIError('invalid_params','--year는 2027처럼 네 자리, --month는 1~12로 적어 주세요.')
+        params={'solYear':a.year}; params.update({'solMonth':a.month.zfill(2)} if a.month else {})
         result=data_call('SPECIAL_DAYS','getRestDeInfo',params,100,1)
     elif a.command in ('stock','index','company','financials'):
         params={}

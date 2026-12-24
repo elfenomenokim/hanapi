@@ -112,6 +112,7 @@ MCP를 쓰려면 추가 패키지를 설치하고, 쓰는 클라이언트에 해
 
 ```sh
 uv tool install --force 'hanapi[mcp]'
+# 또는: pipx install --force 'hanapi[mcp]'
 # 또는: python -m pip install 'hanapi[mcp]'
 claude mcp add --transport stdio hanapi -- hanapi mcp
 codex mcp add hanapi -- hanapi mcp

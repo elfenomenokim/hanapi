@@ -75,6 +75,63 @@ for row in cli.catalog().values():
         self.assertFalse(any(r['id'].startswith('finra.') for r in data))
         self.assertEqual(self.cli('run', '../bad.py', code=2)['error']['code'], 'unknown_command')
 
+    def test_a_reader_that_stops_early_gets_no_traceback(self):
+        for args in (['--help'], ['commands'], ['keys'], ['search', '날씨'], ['ask', '내일 날씨'], ['show', 'law.law'],
+                     ['doctor', '--key', 'DATA_GO_KR_SERVICE_KEY'], ['run', 'gg.search', '주차'],
+                     ['run', 'krdata.weather', '--help']):
+            with self.subTest(args=args):
+                reader, writer = os.pipe()
+                os.close(reader)
+                try:
+                    done = subprocess.run([sys.executable, '-I', '-m', 'hanapi.cli', *args], env=self.env, stdout=writer,
+                                          stderr=subprocess.PIPE, text=True, cwd=self.home, timeout=20)
+                finally:
+                    os.close(writer)
+                self.assertEqual((done.stderr, done.returncode), ('', 141))
+
+    def test_advice_names_commands_an_installed_user_has(self):
+        for args in (['law.law', '--name', '근로기준법', '--article', '제0조'], ['krdata.weather', '--bogus']):
+            error = self.cli('run', *args, code=1)['error']
+            self.assertEqual(error['action'], 'hanapi run ' + args[0] + ' --help')
+
+    @unittest.skipIf(importlib.util.find_spec('fastmcp'), 'The mcp extra is installed')
+    def test_missing_mcp_extra_names_every_installer(self):
+        done = subprocess.run([sys.executable, '-I', '-m', 'hanapi.cli', 'mcp'], env=self.env,
+                              capture_output=True, text=True, cwd=self.home, timeout=20)
+        self.assertEqual(done.returncode, 2)
+        for command in ("pipx install --force 'hanapi[mcp]'", "uv tool install --force 'hanapi[mcp]'",
+                        "python -m pip install 'hanapi[mcp]'"):
+            self.assertIn(command, done.stderr)
+
+    def test_law_arguments_and_partial_search(self):
+        check = """
+from unittest import mock
+import xml.etree.ElementTree as ET
+from hanapi import cli
+import krdata, law
+for raw in ('17-3', '17의3', '제17조의3 제1항'):
+    assert law.article(raw) == '17의3', raw
+args = law.build_parser().parse_args(['search', '포괄임금'])
+assert args.target is None and args.word == ['포괄임금']
+args.query = '포괄임금'
+def reply(endpoint, target, **params):
+    if target == 'prec':
+        raise law.APIError('timeout', 'no answer')
+    return ET.fromstring('<Search><totalCnt>0</totalCnt></Search>')
+with mock.patch.object(law, 'request', side_effect=reply):
+    result = {'status': 'success', **law.search(args)}
+assert result['status'] == 'partial', result
+assert [row['target'] for row in result['target_errors']] == ['prec']
+assert 'Not searched: prec' in law.markdown({'credential': '', 'ok': True, **result})
+"""
+        result = subprocess.run([sys.executable, '-I', '-c', check], cwd=self.home,
+                                env=self.env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        error = self.cli('run', 'krdata.holidays', '--year', '2027', '--month', '13', code=1)['error']
+        self.assertIn('1~12', error['message'])
+        self.assertEqual(self.cli('run', 'krdata.holidays', '--year', '2027', '--month', '3', code=1)['error']['code'],
+                         'missing_key')
+
     def test_missing_key_advice_does_not_require_an_account(self):
         name = 'DATA_GO_KR_SERVICE_KEY'
         row = self.cli('doctor', '--key', name)['keys'][name]

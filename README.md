@@ -107,6 +107,7 @@ Install the MCP extra and register the server in your client of choice. Restart 
 
 ```sh
 uv tool install --force 'hanapi[mcp]'
+# or: pipx install --force 'hanapi[mcp]'
 # or: python -m pip install 'hanapi[mcp]'
 claude mcp add --transport stdio hanapi -- hanapi mcp
 codex mcp add hanapi -- hanapi mcp

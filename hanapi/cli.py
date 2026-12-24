@@ -144,7 +144,12 @@ def run_command(ident, args):
     if any(a in ('-h', '--help') for a in args) and result.returncode == 0:
         return result.stdout.replace(Path(script).name + ' ' + ' '.join(fixed), 'hanapi run ' + ident), 0
     try:
-        return json.loads(result.stdout), result.returncode
+        data = json.loads(result.stdout)
+        # Provider scripts name themselves in their advice; an installed user only has hanapi.
+        error = data.get('error') or {}
+        if str(error.get('action')).startswith(Path(script).name + ' '):
+            error['action'] = 'hanapi run ' + ident + ' --help'
+        return data, result.returncode
     except ValueError:
         raise common.APIError('provider_error', 'Provider returned no JSON.', 'hanapi show ' + ident) from None
 
@@ -156,6 +161,7 @@ class Parser(argparse.ArgumentParser):
         super().error(message)
 
 
+@common.quiet_pipe
 def main():
     parser = Parser(prog='hanapi', description=__doc__)
     sub = parser.add_subparsers(dest='action', required=True)
@@ -214,7 +220,10 @@ def main():
             except ImportError as exc:
                 if exc.name != 'fastmcp':
                     raise
-                parser.error("Install the MCP extra: python -m pip install '.[mcp]'")
+                parser.error('The MCP server needs the optional mcp extra. Install it the way you installed hanapi:\n'
+                             "  pipx: pipx install --force 'hanapi[mcp]'\n"
+                             "  uv:   uv tool install --force 'hanapi[mcp]'\n"
+                             "  pip:  python -m pip install 'hanapi[mcp]'")
             serve()
             return 0
     except common.APIError as exc:
