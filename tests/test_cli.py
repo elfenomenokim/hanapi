@@ -94,6 +94,32 @@ for row in cli.catalog().values():
             error = self.cli('run', *args, code=1)['error']
             self.assertEqual(error['action'], 'hanapi run ' + args[0] + ' --help')
 
+    def test_markdown_output(self):
+        # A wrong article is refused before any request, so this needs neither a key nor the network.
+        done = subprocess.run([sys.executable, '-I', '-m', 'hanapi.cli', 'run', 'law.law', '--name', '근로기준법',
+                               '--article', '제0조', '--md'], env=self.env, capture_output=True, text=True, cwd=self.home, timeout=20)
+        self.assertEqual((done.returncode, done.stderr), (1, ''))
+        self.assertTrue(done.stdout.startswith('Credential: '), done.stdout)
+        self.assertIn('invalid_params: ', done.stdout)
+        self.assertIn('· hanapi run law.law --help', done.stdout)
+        check = """
+from hanapi import cli
+import json, law
+def show(**result):
+    return law.markdown({'credential': '', 'ok': True, **result})
+assert 'No results.' in show(target='prec', results=[])
+hit = {'id': '7', 'title': 'T', 'date': 'D', 'link': 'L'}
+text = show(target='prec', results=[hit], detail={**hit, 'case_number': 'N'})
+assert text.endswith('Detail: [T](L) · N · D'), text
+text = show(target='prec', results=[hit], detail_error={'target': 'prec', 'id': '7', 'link': 'L', 'message': 'M'})
+assert '- [T](L) · D · ID 7' in text and text.endswith('Detail not available: [prec 7](L) (M)'), text
+# A target known only from its API guide has no title to cite: JSON instead of a traceback.
+assert json.loads(show(target='admrul', format='xml', response={'a': 1}))['response'] == {'a': 1}
+"""
+        result = subprocess.run([sys.executable, '-I', '-c', check], cwd=self.home,
+                                env=self.env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     @unittest.skipIf(importlib.util.find_spec('fastmcp'), 'The mcp extra is installed')
     def test_missing_mcp_extra_names_every_installer(self):
         done = subprocess.run([sys.executable, '-I', '-m', 'hanapi.cli', 'mcp'], env=self.env,
@@ -123,6 +149,29 @@ with mock.patch.object(law, 'request', side_effect=reply):
 assert result['status'] == 'partial', result
 assert [row['target'] for row in result['target_errors']] == ['prec']
 assert 'Not searched: prec' in law.markdown({'credential': '', 'ok': True, **result})
+# The list names a decision whose body the API does not have: the hits stay, the missing body is named.
+def listed(endpoint, target, **params):
+    if endpoint == 'lawService.do':
+        return ET.fromstring('<Law>none</Law>')
+    return ET.fromstring('<Search><totalCnt>1</totalCnt><prec><판례일련번호>7</판례일련번호><사건명>T</사건명></prec></Search>')
+args = law.build_parser().parse_args(['search', '--target', 'prec', '--query', 'T', '--detail'])
+with mock.patch.object(law, 'request', side_effect=listed):
+    result = {'status': 'success', **law.search(args)}
+assert result['status'] == 'partial' and [row['id'] for row in result['results']] == ['7'], result
+assert result['detail_error']['id'] == '7' and 'detail' not in result, result
+# An own ID or question never travels with the guide's sample record: that answered with the sample's law.
+import argparse
+sent = {}
+def fetch(url, params=None, **options):
+    sent.clear(); sent.update(params)
+    return b'<Law><a>1</a></Law>'
+own = argparse.Namespace(command='case', target='elaw', id='001872', query=None, param=[], operation=None)
+with mock.patch.object(law, 'fetch', fetch), mock.patch.object(law, 'credential', return_value='x'):
+    law.registry_lookup(own)
+    assert sent['ID'] == '001872' and 'MST' not in sent, sent
+    own.id = None  # no input at all still shows the sample
+    law.registry_lookup(own)
+    assert 'MST' in sent, sent
 """
         result = subprocess.run([sys.executable, '-I', '-c', check], cwd=self.home,
                                 env=self.env, capture_output=True, text=True)
@@ -160,6 +209,10 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(result.structuredContent['ok'])
                     result = await session.call_tool('doctor', {'key': 'DATA_GO_KR_SERVICE_KEY'})
                     self.assertEqual(result.structuredContent['keys']['DATA_GO_KR_SERVICE_KEY']['status'], 'missing')
+                    result = await session.call_tool('run_command', {'command_id': 'law.law', 'args': [
+                        '--name', '근로기준법', '--article', '제0조', '--md']})
+                    self.assertFalse(result.structuredContent['ok'])
+                    self.assertIn('invalid_params', result.structuredContent['markdown'])
                     for flag in ('--output', '--ou=x'):
                         result = await session.call_tool('run_command', {'command_id': 'krdata.dart.call', 'args': [flag]})
                         self.assertEqual(result.structuredContent['error']['code'], 'argument_not_allowed')

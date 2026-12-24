@@ -42,6 +42,13 @@ def target_registry():
     return result
 
 
+def caller_params(args):
+    """--param values, {} beside an own --id or --query, else None: only then the guide's sample record is asked for."""
+    if args.param:
+        return param_pairs(args.param)
+    return {} if getattr(args, 'id', None) or getattr(args, 'query', None) else None
+
+
 def registry_lookup(args):
     record = target_registry()[args.target]
     kind = 'list' if args.command == 'search' else 'body'
@@ -50,7 +57,7 @@ def registry_lookup(args):
     if operation is None:
         raise APIError('not_found', '등록된 대상/가이드를 확인하세요.', guides=[e['id'] for e in record['operations']])
     automatic = {'OC': True, **operation.get('fixed_query', {}), 'target': args.target}
-    supplied = param_pairs(args.param) if args.param else None
+    supplied = caller_params(args)
     if args.command == 'search' and args.query:
         automatic['query'] = args.query
     if args.command == 'case' and args.id: automatic['ID'] = args.id
@@ -97,8 +104,7 @@ def target_fields(target):
 def target_operation(args, name, automatic):
     record = target_registry().get(args.target, {})
     operation = next((o for o in record.get('operations', []) if o.get('kind') == ('list' if name == 'search' else 'body')), {})
-    supplied = param_pairs(args.param) if args.param else None
-    # Named search/id flags override defaults without discarding the registered sample.
+    supplied = caller_params(args)
     params = operation_params(operation, supplied, {'OC': True, 'target': args.target, 'type': 'XML', **automatic})
     params.update(automatic)
     for key in ('OC', 'target', 'type'):
@@ -202,14 +208,22 @@ def _search_target(args, target, query):
             'results': [normalize(node, target) for node in rows(root, target)]}
 
 
+def add_detail(result, target, identifier):
+    """Add the body of one hit. Some lists name decisions whose body the API does not have; the hits still count."""
+    try:
+        result['detail'] = case(argparse.Namespace(target=target, id=identifier, param=[], operation=None))
+    except APIError as exc:
+        link = next((row['link'] for row in result['results'] if row['id'] == identifier), 'https://www.law.go.kr/')
+        result.update(status='partial', detail_error={
+            'target': target, 'id': identifier, 'code': exc.code, 'message': exc.message, 'link': link})
+
+
 def search(args):
     query = getattr(args, 'query', None)
     if args.target:
         result = _search_target(args, args.target, query)
         if args.detail and result['results']:
-            chosen = args.id or result['results'][0]['id']
-            detail_args = argparse.Namespace(target=args.target, id=chosen, param=[], operation=None)
-            result['detail'] = case(detail_args)
+            add_detail(result, args.target, args.id or result['results'][0]['id'])
         return result
     targets = list(DEFAULT_SEARCH_TARGETS)
     per, combined, errors = [], [], []
@@ -231,8 +245,7 @@ def search(args):
         result.update(status='partial', target_errors=errors)
     if args.detail and combined:
         chosen = next((row for row in combined if args.id and row['id'] == args.id), combined[0])
-        detail_args = argparse.Namespace(target=chosen['target'], id=args.id or chosen['id'], param=[], operation=None)
-        result['detail'] = case(detail_args)
+        add_detail(result, chosen['target'], args.id or chosen['id'])
     return result
 
 
@@ -315,6 +328,8 @@ def history(args):
 
 
 def case(args):
+    if args.target == 'law' and args.id:  # a statute has articles, not a decision body
+        return law(argparse.Namespace(id=args.id, name=None, date=datetime.now().strftime('%Y%m%d'), article=None))
     params = target_operation(args, 'case', {'ID': args.id} if args.id else {})
     identifier = params.get('ID') or params.get('MST')
     if not identifier:
@@ -372,6 +387,10 @@ def article(value):
                    action='law.py law --help', supported_scope='whole_article')
 
 
+def decision(row):
+    return ' · '.join(filter(None, [f"[{row['title']}]({row['link']})", row.get('case_number'), row.get('date') or row.get('effective_date')]))
+
+
 def markdown(result):
     lines = [f"Credential: {result['credential']}"]
     if not result['ok']:
@@ -388,8 +407,17 @@ def markdown(result):
             lines += [f"- [{row.get('target', '')}] [{row['title']}]({row['link']}) · {row['date']} · ID {row['id']}" for row in result['results']]
         else:
             lines += [f"- [{row['title']}]({row['link']}) · {row['date']} · ID {row['id']}" for row in result['results']]
-    else:
-        lines += [f"[{result['title']}]({result['link']}) · {result['case_number']} · {result['date']}"]
+        if not result['results']:
+            lines += ['No results.']
+        if result.get('detail'):
+            lines += ['Detail: ' + decision(result['detail'])]
+        if result.get('detail_error'):
+            row = result['detail_error']
+            lines += [f"Detail not available: [{row['target']} {row['id']}]({row['link']}) ({row['message']})"]
+    elif 'title' in result:
+        lines += [decision(result)]
+    else:  # a target known only from its API guide has no common fields to cite
+        return json.dumps(result, ensure_ascii=False, indent=2)
     return '\n\n'.join(lines)
 
 
@@ -399,7 +427,7 @@ def build_parser():
     sub = parser.add_subparsers(dest='command', required=True)
     for command in ('search', 'law', 'history', 'case'):
         child = sub.add_parser(command)
-        child.add_argument('--md', action='store_true', default=argparse.SUPPRESS)
+        child.add_argument('--md', action='store_true', default=argparse.SUPPRESS, help='short Markdown citation block')
         if command in ('law', 'history'):
             group = child.add_mutually_exclusive_group(required=True)
             group.add_argument('--name')

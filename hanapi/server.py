@@ -12,6 +12,8 @@ def invoke(*args):
     try:
         completed = subprocess.run([sys.executable, '-I', '-m', 'hanapi.cli', *args],
                                    capture_output=True, encoding='utf-8', timeout=100)
+        if '--md' in args and completed.stdout.strip() and not completed.stdout.startswith('{'):
+            return {'ok': completed.returncode == 0, 'markdown': completed.stdout.strip()}
         return json.loads(completed.stdout)
     except subprocess.TimeoutExpired:
         return {'ok': False, 'error': {'code': 'timeout'}}

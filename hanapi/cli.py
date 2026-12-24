@@ -151,6 +151,9 @@ def run_command(ident, args):
             error['action'] = 'hanapi run ' + ident + ' --help'
         return data, result.returncode
     except ValueError:
+        if '--md' in args and result.stdout.strip():  # the law commands print Markdown on request
+            advice = r'· ' + re.escape(Path(script).name) + r' .*'
+            return re.sub(advice, '· hanapi run ' + ident + ' --help', result.stdout.rstrip('\n')), result.returncode
         raise common.APIError('provider_error', 'Provider returned no JSON.', 'hanapi show ' + ident) from None
 
 

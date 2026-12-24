@@ -70,7 +70,7 @@ def arguments(command):
 RESULTS = {
     'law.law': 'status target title id master_id as_of effective_date promulgation_date link articles',
     'law.history': 'status id results',
-    'law.search': 'status target query total_count results detail guide format response html',
+    'law.search': 'status target targets query total_count results by_target target_errors detail detail_error guide format response html',
     'law.case': 'status target id title date case_number question answer link content response html',
     'krdata.datasets': 'items',
     'krdata.ops': 'group operations',

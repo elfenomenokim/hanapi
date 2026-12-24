@@ -129,7 +129,8 @@ cp SKILL.md ~/.agents/skills/hanapi/SKILL.md
 - `hanapi commands --json` lists argument and output schemas. `hanapi show krdata.stock` describes one command.
 - `hanapi run ID --help` shows the arguments. `hanapi run krdata.stock --code 005930 --date 20261027` requests one KST trading date, not a real-time quote.
 - `--fields items.name` projects fields and `--limit 3` bounds lists. Provider pagination still applies.
-- `hanapi run law.search 포괄임금` searches statutes, court decisions and three kinds of interpretations and decisions at once; `--target prec` picks one. If one source fails, `status` is `partial` and `target_errors` names it.
+- `hanapi run law.search 포괄임금` searches statutes, court decisions and three kinds of interpretations and decisions at once; `--target prec` picks one. If one source fails, `status` is `partial` and `target_errors` names it. `--detail` adds the text of the first hit or of `--id`; if the API has none, `detail_error` says so and the hits stay.
+- `--md` on the `law.*` commands prints a short Markdown citation instead of JSON, e.g. `hanapi run law.law --name 근로기준법 --article 60 --md`. Over MCP it comes back as `markdown`.
 - Exit code 0 means an answer, 1 a failed call with `error.code` and `error.action`, 2 a wrong command line or ID. If the reader stops early (`hanapi commands | head`), hanapi ends quietly with 141.
 - `hanapi doctor` checks all configured providers. Probes use quota. Inspect each status and `error.url` for access problems.
 

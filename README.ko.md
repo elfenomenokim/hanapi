@@ -134,7 +134,8 @@ cp SKILL.md ~/.agents/skills/hanapi/SKILL.md
 - `hanapi commands --json`: 전체 입력·출력 형식. 하나만 보려면 `hanapi show krdata.stock`을 쓰세요.
 - `hanapi run ID --help`: 명령별 인수. `hanapi run krdata.stock --code 005930 --date 20261027`은 한국 날짜 기준 하루의 종가를 요청합니다. 실시간 호가는 아닙니다.
 - `--fields items.name`은 필드를 고르고 `--limit 3`은 목록마다 최대 세 건을 보여 줍니다. 조회 페이지 수는 별도입니다.
-- `hanapi run law.search 포괄임금`: 법령, 판례, 법령해석, 노동위원회 결정, 고용노동부 해석을 한 번에 찾습니다. 하나만 찾으려면 `--target prec`처럼 지정하세요. 일부가 실패하면 `status`가 `partial`이고 `target_errors`에 실패한 대상이 나옵니다.
+- `hanapi run law.search 포괄임금`: 법령, 판례, 법령해석, 노동위원회 결정, 고용노동부 해석을 한 번에 찾습니다. 하나만 찾으려면 `--target prec`처럼 지정하세요. 일부가 실패하면 `status`가 `partial`이고 `target_errors`에 실패한 대상이 나옵니다. `--detail`은 첫 결과나 `--id`로 고른 결과의 본문을 덧붙입니다. API에 본문이 없으면 검색 결과는 그대로 두고 `detail_error`로 알려 줍니다.
+- `law.*` 명령에 `--md`를 붙이면 JSON 대신 짧은 Markdown 인용문이 나옵니다. 예: `hanapi run law.law --name 근로기준법 --article 60 --md`. MCP에서는 `markdown` 항목으로 돌아옵니다.
 - 종료 코드: 답이 있으면 0, 조회에 실패하면 1(`error.code`와 `error.action` 확인), 명령이나 ID가 잘못되면 2입니다. `hanapi commands | head`처럼 읽는 쪽이 먼저 끝나면 오류 문구 없이 141로 끝납니다.
 - `hanapi doctor`는 키를 등록한 기관에 실제 요청을 보내므로 호출 한도를 씁니다. 실패하면 항목별 상태와 `error.url`을 확인하세요.
 
