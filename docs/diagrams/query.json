@@ -1,0 +1,43 @@
+{
+ "out": "query{dark}{ko}",
+ "width": 560,
+ "accent": ["#174e70", "#76ead5"],
+ "stack": [
+  {
+   "box": "“내일 부산 날씨”",
+   "note": ["hanapi ask, in Korean: “Busan weather tomorrow”", "hanapi ask"],
+   "look": "accent"
+  },
+  {
+   "arrow": ""
+  },
+  {
+   "tag": ["on your computer", "내 컴퓨터에서"],
+   "box": ["Finds the right command", "맞는 명령을 찾음"],
+   "note": ["no key, no AI model, nothing is sent", "인증키, AI 모델, 통신 없이"],
+   "look": "soft"
+  },
+  {
+   "arrow": ""
+  },
+  {
+   "box": ["You check it", "직접 확인"],
+   "note": ["the place, the date and the key you need", "지역, 날짜, 필요한 인증키"]
+  },
+  {
+   "arrow": ["hanapi run", "hanapi run"]
+  },
+  {
+   "box": ["The agency's API", "제공 기관 API"],
+   "note": ["this is the first request", "이때 처음 조회함"]
+  },
+  {
+   "arrow": ""
+  },
+  {
+   "box": ["JSON", "JSON"],
+   "note": ["with a link to the source", "출처 링크와 함께"],
+   "look": "accent"
+  }
+ ]
+}

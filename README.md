@@ -62,15 +62,15 @@ For tomorrow, `--days 1` starts **tomorrow**; read `daily[0].short_summary`. Wea
 
 ## Why
 
-If you know the question but not the agency, try `hanapi ask "내일 부산 날씨"`. Matching runs locally without a model or a key. Check the place and date before you call a provider with `run`.
+If you know the question but not the agency, try `hanapi ask "내일 부산 날씨"`. Matching runs locally without a model or a key, and only Korean questions match. Check the place and date before you call a provider with `run`.
 
 - Choose [Public Data Lens](https://github.com/hike-lab/public-data-lens) to compare dataset quality and changes across monthly data.go.kr catalogs. Choose hanapi to query a supported API directly.
 - [Korea Data.go.kr MCP Servers](https://github.com/Koomook/data-go-mcp-servers) lets you install separate servers for services such as pension enrollment and procurement. With hanapi, you search and run commands across providers in one CLI or MCP server.
 - For Python data workflows, see [PublicDataReader](https://github.com/WooilJeong/PublicDataReader), [PyKrx](https://github.com/sharebook-kr/pykrx) for adjusted OHLCV histories and [OpenDartReader](https://github.com/FinanceData/OpenDartReader) for disclosure filters.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/hanapi/main/docs/diagrams/query.dark.svg">
-  <img src="https://raw.githubusercontent.com/elfenomenokim/hanapi/main/docs/diagrams/query.svg" width="820" alt="ask matches your question offline. Only run sends the checked arguments to the provider API.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/hanapi/main/docs/diagrams/query.dark.png">
+  <img src="https://raw.githubusercontent.com/elfenomenokim/hanapi/main/docs/diagrams/query.png" width="560" alt="hanapi ask finds the command on your computer without a key or a request. You check the place, the date and the key, then hanapi run asks the agency's API and returns JSON.">
 </picture>
 
 ## API keys

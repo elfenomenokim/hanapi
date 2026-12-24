@@ -72,8 +72,8 @@ hanapi ask "부산 내일 날씨랑 삼성전자 어제 종가 알려줘"
 - 파이썬에서 자료를 가공할 때는 [PublicDataReader](https://github.com/WooilJeong/PublicDataReader), 수정주가 이력은 [PyKrx](https://github.com/sharebook-kr/pykrx), 공시 목록을 조건별로 걸러 볼 때는 [OpenDartReader](https://github.com/FinanceData/OpenDartReader)도 살펴보세요.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/hanapi/main/docs/diagrams/query.dark.ko.svg">
-  <img src="https://raw.githubusercontent.com/elfenomenokim/hanapi/main/docs/diagrams/query.ko.svg" width="820" alt="ask로 내 컴퓨터에서 명령을 찾고, 인수를 확인한 뒤 run으로 제공 기관 API에 조회합니다.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/elfenomenokim/hanapi/main/docs/diagrams/query.dark.ko.png">
+  <img src="https://raw.githubusercontent.com/elfenomenokim/hanapi/main/docs/diagrams/query.ko.png" width="560" alt="hanapi ask가 인증키나 통신 없이 내 컴퓨터에서 명령을 찾습니다. 지역, 날짜, 인증키를 확인하고 hanapi run을 실행하면 제공 기관 API를 조회해 JSON으로 돌려줍니다.">
 </picture>
 
 ## 인증키
