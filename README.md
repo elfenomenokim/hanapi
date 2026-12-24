@@ -103,7 +103,7 @@ Export the variable in your own terminal, or run `hanapi setup --key DATA_GO_KR_
 
 ## Agents
 
-Install the MCP extra and register the server in your client of choice. Restart the client if its PATH changed.
+Install the MCP extra and register the server in your client of choice. Restart the client if its PATH changed. Without the extra, `hanapi mcp` prints these install commands and ends with exit code 2.
 
 ```sh
 uv tool install --force 'hanapi[mcp]'
@@ -129,6 +129,8 @@ cp SKILL.md ~/.agents/skills/hanapi/SKILL.md
 - `hanapi commands --json` lists argument and output schemas. `hanapi show krdata.stock` describes one command.
 - `hanapi run ID --help` shows the arguments. `hanapi run krdata.stock --code 005930 --date 20261027` requests one KST trading date, not a real-time quote.
 - `--fields items.name` projects fields and `--limit 3` bounds lists. Provider pagination still applies.
+- `hanapi run law.search 포괄임금` searches statutes, court decisions and three kinds of interpretations and decisions at once; `--target prec` picks one. If one source fails, `status` is `partial` and `target_errors` names it.
+- Exit code 0 means an answer, 1 a failed call with `error.code` and `error.action`, 2 a wrong command line or ID. If the reader stops early (`hanapi commands | head`), hanapi ends quietly with 141.
 - `hanapi doctor` checks all configured providers. Probes use quota. Inspect each status and `error.url` for access problems.
 
 ## Limits

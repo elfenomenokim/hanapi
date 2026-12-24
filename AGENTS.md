@@ -10,7 +10,8 @@
    if Python is absent or too old.
 2. Run `uv tool install hanapi`, then
    `export PATH="$(uv tool dir --bin):$PATH"`.
-   For MCP use `uv tool install --force 'hanapi[mcp]'`.
+   For MCP use `uv tool install --force 'hanapi[mcp]'` (pipx: `pipx install --force 'hanapi[mcp]'`).
+   `hanapi mcp` without the extra prints these commands and exits with 2.
    Without uv, run `python3 -m venv .venv`, `. .venv/bin/activate`, then
    `python -m pip install hanapi`.
    Use `command -v hanapi` to find the executable for clients with another PATH.
