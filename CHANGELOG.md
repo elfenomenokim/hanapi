@@ -4,6 +4,18 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-26
+
+### Fixed
+
+- `hanapi setup --key DATA_GO_KR_SERVICE_KEY` refused a correct key when the account had not applied for FSC stock prices,
+  the dataset used for the check. data.go.kr answers a wrong key and a key without access alike, so a first key is now
+  saved with `status: unverified`. An unverified key never replaces a saved one.
+
+### Changed
+
+- New README in both languages; commands, keys, limits and comparisons moved to `docs/` and `docs/ko/`.
+
 ## [0.1.3] - 2026-12-24
 
 ### Fixed
@@ -51,6 +63,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - English and Korean quick starts and an agent skill.
 
 [Unreleased]: https://github.com/elfenomenokim/hanapi/commits/main/
+[0.1.4]: https://pypi.org/project/hanapi/0.1.4/
 [0.1.3]: https://pypi.org/project/hanapi/0.1.3/
 [0.1.2]: https://pypi.org/project/hanapi/0.1.2/
 [0.1.1]: https://pypi.org/project/hanapi/0.1.1/

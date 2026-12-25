@@ -214,12 +214,18 @@ def setup(assignments):
     if len(candidates) != 1 and set(candidates) != set(FINRA):
         raise APIError('invalid_params', 'Set one key at a time, or both FINRA credentials together.')
     result = check(next(iter(candidates)), candidates)
-    if result['status'] != 'ok':
-        return {'ok': False, **result}
     existing = cli.read_pairs(cli.KEY_FILE)
+    # data.go.kr answers a wrong key and a good key without approval for the probed dataset alike,
+    # so a first key is kept and reported as unverified. It never replaces a stored one.
+    unverified = result['status'] == 'not_registered' and PORTAL in candidates and PORTAL not in existing
+    if result['status'] != 'ok' and not unverified:
+        return {'ok': False, **result}
     existing.update(candidates)
     cli.private_write(cli.KEY_FILE, ''.join(f'{k}={v}\n' for k, v in sorted(existing.items())))
-    return {'ok': True, 'stored': list(candidates), 'status': 'ok',
+    note = {'note': '저장했지만 확인은 못 했습니다. 주식시세를 신청하지 않은 키는 여기서 확인되지 않습니다. '
+                    '활용신청한 자료를 조회해 보세요. Saved, not verified: query a dataset you applied for.'}
+    return {'ok': True, 'stored': list(candidates), 'status': 'unverified' if unverified else 'ok',
+            **(note if unverified else {}),
             'path': f'~/.config/{cli.CONFIG_NAME}/keys.env',
             'shadowed': [name for name, value in candidates.items() if cli.env(name) != value]}
 
