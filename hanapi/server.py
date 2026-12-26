@@ -1,11 +1,21 @@
 """Three stdio tools. Each call has its own provider state and cannot start setup."""
 import json
+from importlib.metadata import version
 import subprocess
 import sys
 
 from fastmcp import FastMCP
 
-mcp = FastMCP('hanapi')
+# Every tool only reads. Clients such as Codex run read-only tools without asking each time.
+READ = {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': True, 'openWorldHint': True}
+mcp = FastMCP('hanapi', version=version('hanapi'), instructions=(
+    'Live data from South Korean government agencies. Use it before a web search when a question is about Korea and '
+    'asks for: weather forecasts, warnings or air quality; apartment sale prices and rents; laws, articles and court cases; '
+    'buses, subways and trains; company filings, stock closes and dividends; economic and population statistics; hospitals, '
+    'medicines and food safety; public holidays, exams, festivals and box office; travel alerts; patents. '
+    'Call search_commands with the question first, then run_command with the command it returns. '
+    'For these questions the answer comes from the agency itself, so there is no need to search the web first. '
+    'If a key is missing, tell the user which key and where to get it.'))
 
 
 def invoke(*args):
@@ -21,15 +31,21 @@ def invoke(*args):
         return {'ok': False, 'error': {'code': 'invalid_args', 'action': 'Check command ID and arguments.'}}
 
 
-@mcp.tool
+@mcp.tool(annotations={**READ, 'openWorldHint': False})
 def search_commands(question: str) -> dict:
-    """Match Korean questions offline. An example is not a provider result."""
+    """Find the official South Korean data source for a question: weather, air quality, apartment prices, laws,
+    buses, company filings, stock closes, statistics, hospitals, holidays and more. Start here.
+
+    Pass the question in Korean. Works offline and returns commands for run_command with an example; the example
+    is not a result."""
     return invoke('ask', '--', question)
 
 
-@mcp.tool
+@mcp.tool(annotations=READ)
 def run_command(command_id: str, args: list[str]) -> dict:
-    """Run a catalog ID with separate argument tokens, e.g. gg.search and ["주차","--limit","2"]."""
+    """Fetch the live answer from the Korean agency with a command from search_commands.
+
+    Give the ID and separate argument tokens, e.g. gg.search and ["주차","--limit","2"]."""
     # argparse accepts long-option abbreviations. Never let an MCP client save an archive.
     for arg in args:
         flag = arg.split('=', 1)[0]
@@ -38,7 +54,7 @@ def run_command(command_id: str, args: list[str]) -> dict:
     return invoke('run', '--', command_id, *args)
 
 
-@mcp.tool
+@mcp.tool(annotations=READ)
 def doctor(key: str | None = None) -> dict:
     """Check provider credentials without returning secrets. Pass the variable name, not its value."""
     return invoke('doctor', *(['--key', key] if key else []))

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hanapi"
-version = "0.2.0"
+version = "0.2.1"
 description = "Ask for Korean public data in plain Korean: weather, apartment prices, laws, buses, companies. MCP server and CLI for data.go.kr and other agency APIs."
 license = "MIT"
 license-files = ["LICENSE"]

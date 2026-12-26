@@ -145,6 +145,8 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
                     await session.initialize()
                     self.assertEqual({t.name for t in (await session.list_tools()).tools},
                                      {'search_commands', 'run_command', 'doctor'})
+                    for tool in (await session.list_tools()).tools:
+                        self.assertTrue(tool.annotations.readOnlyHint, tool.name)
                     result = await session.call_tool('search_commands', {'question': '부산 내일 날씨'})
                     self.assertEqual(result.structuredContent['matches'][0]['id'], 'krdata.weather')
                     result = await session.call_tool('run_command', {'command_id': 'gg.search', 'args': ['주차', '--rows', '1']})

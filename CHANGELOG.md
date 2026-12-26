@@ -4,6 +4,15 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-26
+
+### Fixed
+
+- Codex answered the example questions from a web search and never called hanapi. The MCP server now tells the agent which
+  questions it answers, and its tools say what they return.
+- The MCP tools are marked read-only, so Codex runs them without stopping for an approval.
+- The server reports the hanapi version instead of the FastMCP version.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added
@@ -77,6 +86,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - English and Korean quick starts and an agent skill.
 
 [Unreleased]: https://github.com/elfenomenokim/hanapi/commits/main/
+[0.2.1]: https://pypi.org/project/hanapi/0.2.1/
 [0.2.0]: https://pypi.org/project/hanapi/0.2.0/
 [0.1.4]: https://pypi.org/project/hanapi/0.1.4/
 [0.1.3]: https://pypi.org/project/hanapi/0.1.3/
