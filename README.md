@@ -78,10 +78,12 @@ Laws, patents, company filings and statistics need [their own keys](https://gith
 - Matching a question happens on your computer. An agency is contacted only when data is fetched. Your agent (Claude, Codex) sees your questions and the answers.
 - Agencies set their own daily limits and update times. An empty result does not mean zero.
 - Stock prices are daily closes, not live quotes.
-- Checked on macOS and Linux. Windows is untested.
+- Checked on macOS and Linux. On Windows, only installing and starting it are tested.
 - Check each agency's attribution and commercial-use terms before you reuse its data.
 
 [All commands and limits](https://github.com/elfenomenokim/hanapi/blob/main/docs/commands.md) · [Similar tools](https://github.com/elfenomenokim/hanapi/blob/main/docs/commands.md#similar-tools) · [Changes](https://github.com/elfenomenokim/hanapi/blob/main/CHANGELOG.md) · [Contributing](https://github.com/elfenomenokim/hanapi/blob/main/CONTRIBUTING.md)
+
+[![hanapi on Glama](https://glama.ai/mcp/servers/elfenomenokim/hanapi/badges/score.svg)](https://glama.ai/mcp/servers/elfenomenokim/hanapi)
 
 <!-- mcp-name: io.github.elfenomenokim/hanapi -->
 
