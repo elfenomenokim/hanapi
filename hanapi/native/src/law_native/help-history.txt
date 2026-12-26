@@ -1,0 +1,13 @@
+usage: law.py history [-h] [--all] [--fields FIELDS] [--limit LIMIT] [--json]
+                      [--md] (--name NAME | --id ID)
+
+options:
+  -h, --help       show this help message and exit
+  --all            show all retrieved rows and full text; retrieval/page
+                   limits still apply
+  --fields FIELDS  comma-separated fields, e.g. items.itmsNm,items.clpr
+  --limit LIMIT    positive maximum rows per list
+  --json           JSON output (default)
+  --md             short Markdown citation block
+  --name NAME
+  --id ID

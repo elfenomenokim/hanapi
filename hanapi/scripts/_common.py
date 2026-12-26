@@ -25,6 +25,35 @@ if Path(__file__).with_name('_site_keys.py').is_file():
 KEY_FILE = Path.home() / '.config' / CONFIG_NAME / 'keys.env'
 
 
+def law_argv(args):
+    root = Path(__file__).resolve().parent.parent
+    spec = str(root / 'specs/law.json')
+    if CONFIG_NAME == 'hanapi':
+        leaf = 'hanapi-law.exe' if os.name == 'nt' else 'hanapi-law'
+        return [str(root / 'bin' / leaf), spec, *args]
+    binary = os.environ.get('FENO_SEARCH_RS_BIN') or str(Path.home() / '.local/bin/feno-search-rs')
+    return [binary, '--law', spec, *args]
+
+
+def law_result(args, *, probe=False):
+    import subprocess
+    env = os.environ.copy()
+    if probe:
+        # Setup's candidate is scoped to this read-only subprocess, never in argv.
+        env['LAW_GO_KR_OC'] = credential('LAW_GO_KR_OC')
+    try:
+        result = subprocess.run(law_argv(args), env=env, capture_output=True, encoding='utf-8', timeout=90)
+        body = json.loads(result.stdout)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        raise APIError('upstream_error', 'Could not validate the provider response.') from None
+    context(source=body['source'])
+    if not body['ok']:
+        error = body['error']
+        details = {k: v for k,v in body.items() if k not in ('ok','module','command','credential','source','license','error')}
+        raise APIError(error.get('legacy_code', error['code']), error['message'], **details)
+    return body
+
+
 def read_pairs(path):
     """Plain dotenv records only. Never execute user configuration."""
     try:

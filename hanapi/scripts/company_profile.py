@@ -1,10 +1,8 @@
 """Compose official-source company research without treating missing data as zero."""
 import datetime as dt
 import re
-from types import SimpleNamespace
 import _common
 from _common import APIError, context
-import law
 import kipris
 from krdata import data_call, dart_corp, registry_call
 
@@ -50,16 +48,15 @@ def fraction(text):
 
 def pension_rate(year, today):
     date = today.strftime('%Y%m%d') if year == today.year else f'{year}1231'
-    result = law.law(SimpleNamespace(name='국민연금법', id=None, date=date, article='88'))
+    result = _common.law_result(['law', '--name', '국민연금법', '--date', date, '--article', '88', '--all'])
     article = result['articles'][0]['text']
     paragraph = re.search(r'③(.*?)(?:④|$)', article, re.S)
     if not paragraph: raise APIError('rate_unresolved', '국민연금법 제88조제3항을 찾지 못했습니다.')
     rate = fraction(paragraph[1]) * 2
-    root = law.request('lawService.do', 'eflaw', MST=result['master_id'], efYd=result['effective_date'])
+    annexes = _common.law_result(['--annex', result['master_id'], result['effective_date']])['annexes']
     rule = paragraph[1].strip()
     # Read the current act's actual transitional provision; never infer a rate from a reform headline.
-    for annex in root.findall('./부칙/*'):
-        text = ' '.join(annex.itertext())
+    for text in annexes:
         special = re.search(r'제\d+조\(연금보험료에 관한 특례\)(.*?)(?:제\d+조\(|$)', text, re.S)
         if not special: continue
         employee = special[1].split('②', 1)[0]
@@ -124,7 +121,7 @@ def pension_series(name, bno, today, rates, include_estimate=True):
             series.append(item)
             continue
         if y not in rates:
-            rates[y] = capture(lambda: pension_rate(y, today), law.BASE)
+            rates[y] = capture(lambda: pension_rate(y, today), _common.SOURCES['law'])
         legal = rates[y]
         if legal['ok']:
             rate = legal['data']['total_contribution_rate']; item['contribution_rate'] = rate
@@ -230,7 +227,7 @@ def build(args):
                                     'codes': {'1': '산재', '2': '고용'}}
     if not insurance: sections['employment_sanjae']['error'] = {'code': 'identity_unresolved', 'message': '사업자등록번호가 없습니다.'}
     rates = {}
-    rates[today.year] = capture(lambda: pension_rate(today.year, today), law.BASE)
+    rates[today.year] = capture(lambda: pension_rate(today.year, today), _common.SOURCES['law'])
     sections['pension'] = capture(lambda: pension_series(name, bno, today, rates), 'https://www.data.go.kr/')
     if sections['pension']['ok'] and not sections['pension']['data']['complete']:
         sections['pension'].update(ok=False, error={'code':'incomplete_series','message':'일부 월의 사업장 자료를 선택하거나 조회하지 못했습니다.'})

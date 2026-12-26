@@ -1,4 +1,8 @@
-# Contributing to hanapi
+# Contributing
+
+Building a wheel from source also requires a current stable Rust toolchain (`cargo`).
+
+Build release wheels from the portable sdist. On a Mac with both Rust targets and the SDK, set `HANAPI_CARGO_TARGET` to `aarch64-apple-darwin` or `x86_64-apple-darwin` before `uv build --wheel`. Run the install smoke on the matching architecture. For Linux, the Hatch wheel is an intermediate (including `HANAPI_CARGO_TARGET=x86_64-unknown-linux-gnu` with a matching cross-linker and sysroot): inspect it with `auditwheel show` and repair it to the supported `manylinux` tag before upload. Do not relabel an unverified wheel or upload a plain `linux_*` wheel. to hanapi
 
 ## Before you start
 

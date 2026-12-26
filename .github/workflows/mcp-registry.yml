@@ -1,0 +1,47 @@
+name: mcp-registry
+
+on:
+  push:
+    branches: [main]
+    paths: [server.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check the exact PyPI release and its ownership marker
+        id: pypi
+        run: |
+          version=$(jq -er '.packages[0].version' server.json)
+          name=$(jq -er '.name' server.json)
+          status=$(curl -sS -o pypi.json -w '%{http_code}' "https://pypi.org/pypi/hanapi/$version/json")
+          if [[ $status == 404 && $GITHUB_EVENT_NAME == push ]]; then
+            echo "::notice::Run mcp-registry manually after wheels publishes hanapi $version to PyPI."
+            exit 0
+          fi
+          test "$status" = 200
+          jq -e --arg version "$version" --arg name "$name" '
+            .info.version == $version and (.info.description | contains("mcp-name: " + $name))
+            and any(.urls[]; .yanked == false)' pypi.json
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+      - name: Get mcp-publisher 1.8.42
+        if: steps.pypi.outputs.ready == 'true'
+        run: |
+          curl -fsSLO https://github.com/modelcontextprotocol/registry/releases/download/v1.8.42/mcp-publisher_linux_amd64.tar.gz
+          echo "f4d61a0bff64fb829bb9be5baaa09e9d1fa3f63ada3f25d2017ce3a4109ba694  mcp-publisher_linux_amd64.tar.gz" | sha256sum -c -
+          tar xzf mcp-publisher_linux_amd64.tar.gz mcp-publisher
+      - name: Publish
+        if: steps.pypi.outputs.ready == 'true'
+        run: |
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish server.json

@@ -137,22 +137,25 @@ def run_command(ident, args):
     if 'FOODSAFETY_API_KEY' in row['keys'] and '--live' in row['command'] and '--live' not in args:
         args = ['--live', *args]
     try:
-        result = subprocess.run([sys.executable, '-I', str(ROOT / script), *fixed, *args],
+        argv = common.law_argv([*fixed[1:], *args]) if ident.startswith('law.') else [sys.executable, '-I', str(ROOT / script), *fixed, *args]
+        result = subprocess.run(argv,
                                 capture_output=True, text=True, encoding='utf-8', timeout=90)
     except subprocess.TimeoutExpired:
         raise common.APIError('timeout', 'Provider timed out. Check its status before retrying.') from None
+    provider = 'law.py' if ident.startswith('law.') else Path(script).name
+    shown_fixed = fixed[1:] if ident.startswith('law.') else fixed
     if any(a in ('-h', '--help') for a in args) and result.returncode == 0:
-        return result.stdout.replace(Path(script).name + ' ' + ' '.join(fixed), 'hanapi run ' + ident), 0
+        return result.stdout.replace(provider + ' ' + ' '.join(shown_fixed), 'hanapi run ' + ident), 0
     try:
         data = json.loads(result.stdout)
         # Provider scripts name themselves in their advice; an installed user only has hanapi.
         error = data.get('error') or {}
-        if str(error.get('action')).startswith(Path(script).name + ' '):
+        if str(error.get('action')).startswith(provider + ' '):
             error['action'] = 'hanapi run ' + ident + ' --help'
         return data, result.returncode
     except ValueError:
         if '--md' in args and result.stdout.strip():  # the law commands print Markdown on request
-            advice = r'· ' + re.escape(Path(script).name) + r' .*'
+            advice = r'· ' + re.escape(provider) + r' .*'
             return re.sub(advice, '· hanapi run ' + ident + ' --help', result.stdout.rstrip('\n')), result.returncode
         raise common.APIError('provider_error', 'Provider returned no JSON.', 'hanapi show ' + ident) from None
 

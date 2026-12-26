@@ -62,8 +62,13 @@ for row in cli.catalog().values():
     data = cli.detail(row)
     name, verb, ident, *args = shlex.split(data['example'])
     assert (name, verb, ident) == ('hanapi', 'run', row['id'])
-    script, *options = cli.prefix(row)
-    cli.command_schema.parser_for(script).parse_args([*options, *args])
+    if ident.startswith('law.'):
+        # The installed parser is the native helper, not the workspace's apd.py.
+        help_text, status = cli.run_command(ident, [*args, '--help'])
+        assert status == 0 and help_text.startswith('usage: hanapi run ' + ident + ' '), ident
+    else:
+        script, *options = cli.prefix(row)
+        cli.command_schema.parser_for(script).parse_args([*options, *args])
     assert set(data['keys']) <= cli.access.registry().keys()
 """
         result = subprocess.run([sys.executable, '-I', '-c', check], cwd=self.home,
@@ -102,23 +107,6 @@ for row in cli.catalog().values():
         self.assertTrue(done.stdout.startswith('Credential: '), done.stdout)
         self.assertIn('invalid_params: ', done.stdout)
         self.assertIn('· hanapi run law.law --help', done.stdout)
-        check = """
-from hanapi import cli
-import json, law
-def show(**result):
-    return law.markdown({'credential': '', 'ok': True, **result})
-assert 'No results.' in show(target='prec', results=[])
-hit = {'id': '7', 'title': 'T', 'date': 'D', 'link': 'L'}
-text = show(target='prec', results=[hit], detail={**hit, 'case_number': 'N'})
-assert text.endswith('Detail: [T](L) · N · D'), text
-text = show(target='prec', results=[hit], detail_error={'target': 'prec', 'id': '7', 'link': 'L', 'message': 'M'})
-assert '- [T](L) · D · ID 7' in text and text.endswith('Detail not available: [prec 7](L) (M)'), text
-# A target known only from its API guide has no title to cite: JSON instead of a traceback.
-assert json.loads(show(target='admrul', format='xml', response={'a': 1}))['response'] == {'a': 1}
-"""
-        result = subprocess.run([sys.executable, '-I', '-c', check], cwd=self.home,
-                                env=self.env, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
 
     @unittest.skipIf(importlib.util.find_spec('fastmcp'), 'The mcp extra is installed')
     def test_missing_mcp_extra_names_every_installer(self):
@@ -129,53 +117,7 @@ assert json.loads(show(target='admrul', format='xml', response={'a': 1}))['respo
                         "python -m pip install 'hanapi[mcp]'"):
             self.assertIn(command, done.stderr)
 
-    def test_law_arguments_and_partial_search(self):
-        check = """
-from unittest import mock
-import xml.etree.ElementTree as ET
-from hanapi import cli
-import krdata, law
-for raw in ('17-3', '17의3', '제17조의3 제1항'):
-    assert law.article(raw) == '17의3', raw
-args = law.build_parser().parse_args(['search', '포괄임금'])
-assert args.target is None and args.word == ['포괄임금']
-args.query = '포괄임금'
-def reply(endpoint, target, **params):
-    if target == 'prec':
-        raise law.APIError('timeout', 'no answer')
-    return ET.fromstring('<Search><totalCnt>0</totalCnt></Search>')
-with mock.patch.object(law, 'request', side_effect=reply):
-    result = {'status': 'success', **law.search(args)}
-assert result['status'] == 'partial', result
-assert [row['target'] for row in result['target_errors']] == ['prec']
-assert 'Not searched: prec' in law.markdown({'credential': '', 'ok': True, **result})
-# The list names a decision whose body the API does not have: the hits stay, the missing body is named.
-def listed(endpoint, target, **params):
-    if endpoint == 'lawService.do':
-        return ET.fromstring('<Law>none</Law>')
-    return ET.fromstring('<Search><totalCnt>1</totalCnt><prec><판례일련번호>7</판례일련번호><사건명>T</사건명></prec></Search>')
-args = law.build_parser().parse_args(['search', '--target', 'prec', '--query', 'T', '--detail'])
-with mock.patch.object(law, 'request', side_effect=listed):
-    result = {'status': 'success', **law.search(args)}
-assert result['status'] == 'partial' and [row['id'] for row in result['results']] == ['7'], result
-assert result['detail_error']['id'] == '7' and 'detail' not in result, result
-# An own ID or question never travels with the guide's sample record: that answered with the sample's law.
-import argparse
-sent = {}
-def fetch(url, params=None, **options):
-    sent.clear(); sent.update(params)
-    return b'<Law><a>1</a></Law>'
-own = argparse.Namespace(command='case', target='elaw', id='001872', query=None, param=[], operation=None)
-with mock.patch.object(law, 'fetch', fetch), mock.patch.object(law, 'credential', return_value='x'):
-    law.registry_lookup(own)
-    assert sent['ID'] == '001872' and 'MST' not in sent, sent
-    own.id = None  # no input at all still shows the sample
-    law.registry_lookup(own)
-    assert 'MST' in sent, sent
-"""
-        result = subprocess.run([sys.executable, '-I', '-c', check], cwd=self.home,
-                                env=self.env, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
+    def test_holiday_arguments(self):
         error = self.cli('run', 'krdata.holidays', '--year', '2027', '--month', '13', code=1)['error']
         self.assertIn('1~12', error['message'])
         self.assertEqual(self.cli('run', 'krdata.holidays', '--year', '2027', '--month', '3', code=1)['error']['code'],

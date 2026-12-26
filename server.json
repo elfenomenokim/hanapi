@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.elfenomenokim/hanapi",
+  "title": "hanapi",
+  "description": "Find and query South Korean public data, including weather, home prices, laws and transit.",
+  "repository": {
+    "url": "https://github.com/elfenomenokim/hanapi",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "hanapi",
+      "version": "0.2.0",
+      "transport": { "type": "stdio" },
+      "runtimeHint": "uvx",
+      "runtimeArguments": [
+        { "type": "named", "name": "--with", "value": "hanapi[mcp]" }
+      ],
+      "packageArguments": [
+        { "type": "positional", "value": "mcp" }
+      ],
+      "environmentVariables": [
+        { "name": "DATA_GO_KR_SERVICE_KEY", "description": "data.go.kr public data portal", "isRequired": false, "isSecret": true },
+        { "name": "ECOS_API_KEY", "description": "Bank of Korea economic statistics", "isRequired": false, "isSecret": true },
+        { "name": "FOODSAFETY_API_KEY", "description": "Food Safety Korea", "isRequired": false, "isSecret": true },
+        { "name": "GG_OPENAPI_KEY", "description": "Gyeonggi public data", "isRequired": false, "isSecret": true },
+        { "name": "ITS_API_KEY", "description": "National Transport Information Center", "isRequired": false, "isSecret": true },
+        { "name": "KIPRIS_API_KEY", "description": "KIPRIS Plus patents", "isRequired": false, "isSecret": true },
+        { "name": "KOBIS_API_KEY", "description": "Korean Film Council box office", "isRequired": false, "isSecret": true },
+        { "name": "KOSIS_API_KEY", "description": "Korean Statistical Information Service", "isRequired": false, "isSecret": true },
+        { "name": "KRX_OPEN_API_AUTH_KEY", "description": "Korea Exchange (existing accounts only)", "isRequired": false, "isSecret": true },
+        { "name": "LAW_GO_KR_OC", "description": "National Law Information Center", "isRequired": false, "isSecret": true },
+        { "name": "MAFRA_API_KEY", "description": "Agriculture and food data", "isRequired": false, "isSecret": true },
+        { "name": "OPEN_DART_API_KEY", "description": "OpenDART company filings", "isRequired": false, "isSecret": true },
+        { "name": "SEOUL_OPENAPI_KEY", "description": "Seoul Open Data Plaza", "isRequired": false, "isSecret": true },
+        { "name": "SEOUL_SUBWAY_REALTIME_KEY", "description": "Seoul real-time subway arrivals", "isRequired": false, "isSecret": true }
+      ]
+    }
+  ]
+}

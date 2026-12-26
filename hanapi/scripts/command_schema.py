@@ -1,5 +1,6 @@
 """Offline JSON Schemas from the same argparse definitions that execute each example."""
 import argparse
+from datetime import datetime
 from functools import lru_cache
 import importlib
 import json
@@ -19,6 +20,12 @@ def parser_for(script):
 
 def arguments(command):
     script, *tokens = shlex.split(command)
+    if script == 'scripts/apd.py' and tokens[:1] == ['law']:
+        verb = tokens[1]
+        schema = json.loads((ROOT / 'specs/law-arguments.json').read_text())[verb]
+        if verb == 'law':
+            schema['properties']['--date']['default'] = datetime.now().strftime('%Y%m%d')
+        return [script, 'law', verb], schema
     parser = parser_for(script)
     prefix = [script]
     while True:

@@ -1,0 +1,27 @@
+usage: law.py search [-h] [--all] [--fields FIELDS] [--limit LIMIT] [--json]
+                     [--md] [--target TARGET] [--param PARAM]
+                     [--operation OPERATION] [--query QUERY] [--detail]
+                     [--id ID] [--display 1..100]
+                     [word ...]
+
+positional arguments:
+  word                  검색어 (same as --query; --target omitted searches the
+                        usual targets)
+
+options:
+  -h, --help            show this help message and exit
+  --all                 show all retrieved rows and full text; retrieval/page
+                        limits still apply
+  --fields FIELDS       comma-separated fields, e.g. items.itmsNm,items.clpr
+  --limit LIMIT         positive maximum rows per list
+  --json                JSON output (default)
+  --md                  short Markdown citation block
+  --target TARGET
+  --param PARAM
+  --operation OPERATION
+                        exact registry guide ID for an alternate format or
+                        service
+  --query QUERY
+  --detail              fetch chosen --id or top result body
+  --id ID               result ID for --detail
+  --display 1..100

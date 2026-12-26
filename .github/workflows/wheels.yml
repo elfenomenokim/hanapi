@@ -1,0 +1,105 @@
+name: wheels
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sdist:
+    name: Build and test the source distribution
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - run: |
+          python -m pip install build
+          python -m build --sdist
+          if [[ $GITHUB_REF_TYPE == tag ]]; then
+            test -f "dist/hanapi-${GITHUB_REF_NAME#v}.tar.gz"
+          fi
+          archive=("$PWD"/dist/*.tar.gz)
+          python -m pip install "hanapi[mcp] @ file://${archive[0]}"
+          python -I -m unittest discover -s tests -v
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  wheel:
+    needs: sdist
+    # One job per architecture, not per Python version. Keep successful
+    # artifacts if a hosted Mac is unavailable and rerun only failed jobs.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-22.04, arch: x86_64 }
+          - { runner: ubuntu-24.04-arm, arch: aarch64 }
+          - { runner: macos-15, target: aarch64-apple-darwin }
+          - { runner: macos-15-intel, target: x86_64-apple-darwin }
+          - { runner: windows-2022 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sdist
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+        if: runner.os != 'Linux'
+      - name: Build the macOS or Windows wheel
+        if: runner.os != 'Linux'
+        shell: bash
+        env:
+          HANAPI_CARGO_TARGET: ${{ matrix.target }}
+        run: python -m pip wheel --no-deps --wheel-dir dist ./*.tar.gz
+      - name: Build and repair the manylinux wheel
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm -v "$PWD:/io" -w /io quay.io/pypa/manylinux_2_28_${{ matrix.arch }} bash -euo pipefail -c '
+            export PATH="/opt/python/cp312-cp312/bin:$HOME/.cargo/bin:$PATH"
+            curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
+            python -m pip wheel --no-deps --wheel-dir /tmp/raw ./*.tar.gz
+            auditwheel show /tmp/raw/*.whl
+            auditwheel repair --plat manylinux_2_28_${{ matrix.arch }} -w dist /tmp/raw/*.whl
+          '
+      - name: Exercise the installed law helper offline
+        shell: bash
+        run: |
+          python -m venv smoke
+          py=smoke/bin/python
+          if [[ $RUNNER_OS == Windows ]]; then py=smoke/Scripts/python.exe; fi
+          "$py" -m pip install --no-index dist/*.whl
+          "$py" -I -X utf8 -m hanapi.cli run law.search --help
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheel-${{ matrix.runner }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  release:
+    needs: [sdist, wheel]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1

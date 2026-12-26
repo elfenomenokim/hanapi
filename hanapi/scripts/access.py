@@ -125,8 +125,7 @@ def probe(name):
         if not isinstance(rows, list):
             raise APIError('invalid_response', 'Invalid KOSIS response.')
     elif name == 'LAW_GO_KR_OC':
-        import law
-        law.request('lawSearch.do', 'law', query='근로기준법', display=1)
+        cli.law_result(['--probe'], probe=True)
     elif name == 'KIPRIS_API_KEY':
         import kipris
         kipris.request(kipris.KIPO, 'getWordSearch', {'word': '센서', 'year': 0, 'numOfRows': 1, 'pageNo': 1})

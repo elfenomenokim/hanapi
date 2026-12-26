@@ -4,6 +4,20 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
+### Added
+
+- MCP clients can use the Registry entry `io.github.elfenomenokim/hanapi` to start the server with its optional dependencies.
+  The existing `uvx --from 'hanapi[mcp]' hanapi mcp` command still works. A plain `pip install hanapi` installs only the CLI.
+
+### Changed
+
+- The law commands now run a compiled helper. On macOS (Apple silicon or Intel), Linux (x86_64 or aarch64, glibc 2.28+)
+  and Windows (x86_64), pip and uvx download it with the wheel. You don't need Rust on those platforms.
+- If there's no wheel for your platform, pip or uvx builds from source. Install a current Rust toolchain with Cargo
+  and a C compiler first, even if you don't plan to use the law commands.
+
 ## [0.1.4] - 2026-12-26
 
 ### Fixed
@@ -63,6 +77,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - English and Korean quick starts and an agent skill.
 
 [Unreleased]: https://github.com/elfenomenokim/hanapi/commits/main/
+[0.2.0]: https://pypi.org/project/hanapi/0.2.0/
 [0.1.4]: https://pypi.org/project/hanapi/0.1.4/
 [0.1.3]: https://pypi.org/project/hanapi/0.1.3/
 [0.1.2]: https://pypi.org/project/hanapi/0.1.2/

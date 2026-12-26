@@ -83,6 +83,8 @@ Laws, patents, company filings and statistics need [their own keys](https://gith
 
 [All commands and limits](https://github.com/elfenomenokim/hanapi/blob/main/docs/commands.md) · [Similar tools](https://github.com/elfenomenokim/hanapi/blob/main/docs/commands.md#similar-tools) · [Changes](https://github.com/elfenomenokim/hanapi/blob/main/CHANGELOG.md) · [Contributing](https://github.com/elfenomenokim/hanapi/blob/main/CONTRIBUTING.md)
 
+<!-- mcp-name: io.github.elfenomenokim/hanapi -->
+
 ---
 
 If it helps, a star makes it easier for the next person lost in Korean data portals to find it. Missing a dataset? [Open an issue](https://github.com/elfenomenokim/hanapi/issues).

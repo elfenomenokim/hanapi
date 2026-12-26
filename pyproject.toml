@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hanapi"
-version = "0.1.4"
+version = "0.2.0"
 description = "Ask for Korean public data in plain Korean: weather, apartment prices, laws, buses, companies. MCP server and CLI for data.go.kr and other agency APIs."
 license = "MIT"
 license-files = ["LICENSE"]
@@ -26,8 +26,11 @@ hanapi = "hanapi.cli:main"
 ignore-vcs = true
 exclude = ["**/__pycache__", "**/*.pyc", "**/.DS_Store"]
 
+[tool.hatch.build.hooks.custom]
+
 [tool.hatch.build.targets.wheel]
 packages = ["hanapi"]
+exclude = ["/hanapi/native"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/hanapi", "/tests", "/docs", "/LICENSE", "/CONTRIBUTING.md", "/SECURITY.md", "/CODE_OF_CONDUCT.md", "/CHANGELOG.md", "/pyproject.toml", "/README*.md", "/AGENTS.md", "/SKILL.md"]
+include = ["/hanapi", "/tests", "/docs", "/LICENSE", "/CONTRIBUTING.md", "/SECURITY.md", "/CODE_OF_CONDUCT.md", "/CHANGELOG.md", "/hatch_build.py", "/pyproject.toml", "/server.json", "/README*.md", "/AGENTS.md", "/SKILL.md"]
