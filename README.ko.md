@@ -75,7 +75,7 @@ uvx hanapi setup --key DATA_GO_KR_SERVICE_KEY
 - 질문을 명령과 맞추는 일은 내 컴퓨터에서 하고, 자료를 가져올 때만 기관에 접속합니다. 클로드나 코덱스로 쓰면 질문과 답은 그쪽에도 전달됩니다.
 - 기관마다 하루 호출 수와 갱신 시각이 다릅니다. 빈 결과가 "없음"이나 0을 뜻하지는 않습니다.
 - 주가는 하루 종가입니다. 실시간 시세가 아닙니다.
-- 맥과 리눅스에서 확인했습니다. 윈도우는 아직 확인하지 않았습니다.
+- 맥과 리눅스에서 확인했습니다. 윈도우에서는 설치하고 켜지는 것까지만 확인했습니다.
 - 자료를 다시 쓸 때는 기관이 정한 출처 표시와 상업적 이용 조건을 확인하세요.
 
 [전체 명령어와 한계](https://github.com/elfenomenokim/hanapi/blob/main/docs/ko/commands.md) · [비슷한 도구와 비교](https://github.com/elfenomenokim/hanapi/blob/main/docs/ko/commands.md#비슷한-도구) · [바뀐 점](https://github.com/elfenomenokim/hanapi/blob/main/CHANGELOG.md) · [기여](https://github.com/elfenomenokim/hanapi/blob/main/CONTRIBUTING.md)
